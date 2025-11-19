@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: code4cancer-api
+  namespace: code4cancer-prod
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: code4cancer-api
+  template:
+    metadata:
+      labels:
+        app: code4cancer-api
+    spec:
+      containers:
+        - name: api
+          image: registry.example.com/code4cancer/api:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: code4cancer-config
+            - secretRef:
+                name: code4cancer-whatsapp
+          env:
+            - name: SQLITE_DB_PATH
+              value: sqlite:////app/data/app.db
+            - name: REDIS_URL
+              value: redis://code4cancer-redis:6379/0
+          volumeMounts:
+            - name: data-volume
+              mountPath: /app/data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 20
+      volumes:
+        - name: data-volume
+          persistentVolumeClaim:
+            claimName: code4cancer-data

@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: code4cancer-redis
+  namespace: code4cancer-prod
+spec:
+  serviceName: code4cancer-redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app: code4cancer-redis
+  template:
+    metadata:
+      labels:
+        app: code4cancer-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.2-alpine
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: redis-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: code4cancer-redis
+  namespace: code4cancer-prod
+spec:
+  selector:
+    app: code4cancer-redis
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: 6379

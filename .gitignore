@@ -1,0 +1,9 @@
+# Environment configuration
+backend/.env
+
+# Local testing frontend assets
+frontend/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
